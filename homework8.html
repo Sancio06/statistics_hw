@@ -94,11 +94,19 @@
             <div class="proof-box">
                 <p style="margin-top:0;"><strong>Theorem:</strong> If $X$ and $Y$ are statistically independent, then $\text{Cov}(X, Y) = 0$ and $\rho_{XY} = 0$.</p>
                 <p><strong>Proof (Continuous &amp; Discrete Cases):</strong></p>
-                <p>
+              <p>
                     By definition of independence, the joint probability density (or mass) function factorizes into the product of the marginals: $f_{X,Y}(x, y) = f_X(x) f_Y(y)$ for all $(x, y) \in \mathbb{R}^2$. Applying Fubini's theorem to compute $\mathbb{E}[XY]$:
-                    $$\mathbb{E}[XY] = \iint_{\mathbb{R}^2} x y \, f_{X,Y}(x, y) \, dx \, dy = \iint_{\mathbb{R}^2} x y \, f_X(x) f_Y(y) \, dx \, dy = \left(\int_{-\infty}^{+\infty} x \, f_X(x) \, dx\right)\left(\int_{-\infty}^{+\infty} y \, f_Y(y) \, dy\right) = \mathbb{E}[X]\mathbb{E}[Y]$$
+                    $$\begin{aligned}
+                    \mathbb{E}[XY] &= \iint_{\mathbb{R}^2} x y \, f_{X,Y}(x, y) \, dx \, dy \\
+                    &= \iint_{\mathbb{R}^2} x y \, f_X(x) f_Y(y) \, dx \, dy \\
+                    &= \left(\int_{-\infty}^{+\infty} x \, f_X(x) \, dx\right)\left(\int_{-\infty}^{+\infty} y \, f_Y(y) \, dy\right) \\
+                    &= \mathbb{E}[X]\mathbb{E}[Y]
+                    \end{aligned}$$
                     (For discrete variables, integrals are replaced by double sums $\sum_x \sum_y x y \, P(X=x)P(Y=y) = \mathbb{E}[X]\mathbb{E}[Y]$.) Substituting this back into the covariance identity yields:
-                    $$\text{Cov}(X, Y) = \mathbb{E}[XY] - \mathbb{E}[X]\mathbb{E}[Y] = 0 \implies \rho_{XY} = \frac{0}{\sigma_X \sigma_Y} = 0 \qquad \blacksquare$$
+                    $$\begin{aligned}
+                    \text{Cov}(X, Y) &= \mathbb{E}[XY] - \mathbb{E}[X]\mathbb{E}[Y] = 0 \\
+                    &\implies \rho_{XY} = \frac{0}{\sigma_X \sigma_Y} = 0 \qquad \blacksquare
+                    \end{aligned}$$
                 </p>
             </div>
 
