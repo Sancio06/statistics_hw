@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Homework 9 - Poisson Processes &amp; Parabolic OLS Regression</title>
+    <link rel="stylesheet" href="style.css">
+
+    <!-- MathJax Configuration -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$']],
+                displayMath: [['$$', '$$']]
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        .chart-container {
+            position: relative;
+            width: 100%;
+            height: 360px;
+            background: #ffffff;
+            border: 1px solid #e5d8f2;
+            border-radius: 8px;
+            margin-top: 15px;
+            padding: 10px;
+            box-sizing: border-box;
+        }
+        canvas {
+            width: 100% !important;
+            height: 100% !important;
+        }
+        .proof-box {
+            background: #f4f0f8;
+            border-left: 4px solid #7b42bc;
+            padding: 14px 18px;
+            border-radius: 6px;
+            margin: 14px 0;
+            overflow-x: auto;
+        }
+        mjx-container[display="true"] {
+            overflow-x: auto;
+            overflow-y: hidden;
+            max-width: 100%;
+            padding: 4px 0;
+        }
+        table.stats-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            font-size: 0.9rem;
+        }
+        table.stats-table th, table.stats-table td {
+            border: 1px solid #d8c8eb;
+            padding: 8px 10px;
+            text-align: center;
+        }
+        table.stats-table th {
+            background-color: #f4f0f8;
+            color: #4a2574;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Homework 9</h1>
+        <p>Homogeneous Poisson Processes &amp; Parabolic Regression ($R^2$ vs. $r^2$ Analysis)</p>
+        <nav>
+            <a href="index.html">&larr; Back to Home</a>
+        </nav>
+    </header>
+
+    <main>
+        <!-- EXERCISE 1: POISSON PROCESS SIMULATION & PROOFS -->
+        <section class="hw-card">
+            <h2>Exercise 1: Poisson Process, Interarrival &amp; Arrival Times</h2>
+            <p>
+                A counting process $\{N(t), \, t \ge 0\}$ is a <strong>Homogeneous Poisson Process</strong> with rate $\lambda &gt; 0$ if $N(0) = 0$, it has independent and stationary increments, and for any $t &gt; 0$:
+                $$P(N(t) = k) = \frac{(\lambda t)^k e^{-\lambda t}}{k!}, \qquad k = 0, 1, 2, \dots$$
+                Let $S_k$ denote the $k$-th event <strong>arrival time</strong> ($S_0 = 0$) and $T_k = S_k - S_{k-1}$ denote the $k$-th <strong>interarrival time</strong>.
+            </p>
+
+            <div class="proof-box">
+                <p style="margin-top:0;"><strong>Theorem 1 (Interarrival Times):</strong> $T_1, T_2, \dots$ are i.i.d. $\text{Exponential}(\lambda)$ random variables with PDF $f_T(t) = \lambda e^{-\lambda t}$ for $t \ge 0$.</p>
+                <p><strong>Proof:</strong></p>
+                $$\begin{aligned}
+                P(T_1 &gt; t) &= P(N(t) = 0) = \frac{(\lambda t)^0 e^{-\lambda t}}{0!} = e^{-\lambda t} \\
+                \implies F_{T_1}(t) &= 1 - P(T_1 &gt; t) = 1 - e^{-\lambda t} \quad (t \ge 0)
+                \end{aligned}$$
+                For $T_2$ conditioned on $T_1 = s$, by stationary and independent increments:
+                $$\begin{aligned}
+                P(T_2 &gt; t \mid T_1 = s) &= P(N(s + t) - N(s) = 0 \mid N(s) = 1) \\
+                &= P(N(t) = 0) = e^{-\lambda t}
+                \end{aligned}$$
+                By induction, all $T_k$ are independent with common distribution $\text{Exp}(\lambda)$, mean $\mathbb{E}[T_k] = 1/\lambda$, and variance $\text{Var}(T_k) = 1/\lambda^2$. $\blacksquare$
+            </div>
+
+            <div class="proof-box">
+                <p style="margin-top:0;"><strong>Theorem 2 ($k$-th Arrival Time):</strong> $S_k = \sum_{i=1}^k T_i$ follows an $\text{Erlang}(k, \lambda)$ (i.e., $\text{Gamma}(k, \lambda)$) distribution with PDF $f_{S_k}(t) = \frac{\lambda^k t^{k-1} e^{-\lambda t}}{(k-1)!}$ for $t &gt; 0$.</p>
+                <p><strong>Proof (via Moment Generating Functions &amp; Duality):</strong></p>
+                $$\begin{aligned}
+                M_{S_k}(u) &= \mathbb{E}\left[e^{u \sum_{i=1}^k T_i}\right] = \prod_{i=1}^k \mathbb{E}\left[e^{u T_i}\right] \\
+                &= \left(\frac{\lambda}{\lambda - u}\right)^k \qquad (\text{for } u &lt; \lambda)
+                \end{aligned}$$
+                which uniquely identifies the $\text{Gamma}(k, \lambda)$ distribution with $\mathbb{E}[S_k] = k/\lambda$ and $\text{Var}(S_k) = k/\lambda^2$. Equivalently, using the duality $\{S_k \le t\} \iff \{N(t) \ge k\}$:
+                $$\begin{aligned}
+                F_{S_k}(t) &= P(N(t) \ge k) = 1 - \sum_{j=0}^{k-1} \frac{(\lambda t)^j e^{-\lambda t}}{j!} \\
+                \implies f_{S_k}(t) &= \frac{d}{dt} F_{S_k}(t) = \frac{\lambda^k t^{k-1} e^{-\lambda t}}{(k-1)!} \qquad \blacksquare
+                \end{aligned}$$
+            </div>
+
+            <h3>Interactive Poisson Process Simulator (Inverse Transform Method)</h3>
+            <p>
+                We simulate interarrival times via $T_i = -\frac{1}{\lambda}\ln(1 - U_i)$ with $U_i \sim \mathcal{U}(0,1)$ across $M$ independent realizations to compare empirical histograms against theoretical $\text{Exp}(\lambda)$ and $\text{Gamma}(k, \lambda)$ densities:
+            </p>
+            <div class="control-group" style="background: #fafafa; padding: 14px; border-radius: 8px; border: 1px solid #e5d8f2; display: flex; flex-wrap: wrap; gap: 14px; align-items: center;">
+                <div>
+                    <label for="poisLambda"><strong>Rate ($\lambda$):</strong></label>
+                    <input type="number" id="poisLambda" value="2.0" min="0.5" max="10" step="0.5" style="width: 65px; padding: 4px;">
+                </div>
+                <div>
+                    <label for="poisK"><strong>Arrival Order ($k$):</strong></label>
+                    <input type="number" id="poisK" value="4" min="2" max="15" style="width: 60px; padding: 4px;">
+                </div>
+                <div>
+                    <label for="poisRuns"><strong>Simulations ($M$):</strong></label>
+                    <input type="number" id="poisRuns" value="2000" min="200" max="10000" style="width: 75px; padding: 4px;">
+                </div>
+                <div>
+                    <button type="button" onclick="runPoissonSim()" class="btn" style="padding: 6px 14px; font-size: 0.9rem; cursor:pointer;">Simulate Poisson Process</button>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <canvas id="poissonCanvas"></canvas>
+            </div>
+            <div id="poissonStats" style="margin-top: 12px;"></div>
+        </section>
+
+        <!-- EXERCISE 2: PARABOLIC REGRESSION & R^2 ANALYSIS -->
+        <section class="hw-card">
+            <h2>Exercise 2: Parabolic Regression &amp; Coefficient of Determination ($R^2$)</h2>
+            <p>
+                Instead of a straight line, consider a second-degree polynomial (parabolic) regression model:
+                $$y_i = b_0 + b_1 x_i + b_2 x_i^2 + \varepsilon_i, \qquad i = 1, \dots, n$$
+                Minimizing the Residual Sum of Squares $\text{RSS}(b_0, b_1, b_2) = \sum_{i=1}^n (y_i - b_0 - b_1 x_i - b_2 x_i^2)^2$ yields the $3 \times 3$ system of <strong>Normal Equations</strong> $\mathbf{X}^T \mathbf{X} \hat{\mathbf{b}} = \mathbf{X}^T \mathbf{y}$:
+                $$\begin{pmatrix}
+                n &amp; \sum x_i &amp; \sum x_i^2 \\
+                \sum x_i &amp; \sum x_i^2 &amp; \sum x_i^3 \\
+                \sum x_i^2 &amp; \sum x_i^3 &amp; \sum x_i^4
+                \end{pmatrix}
+                \begin{pmatrix} \hat{b}_0 \\ \hat{b}_1 \\ \hat{b}_2 \end{pmatrix}
+                =
+                \begin{pmatrix} \sum y_i \\ \sum x_i y_i \\ \sum x_i^2 y_i \end{pmatrix}$$
+            </p>
+
+            <h3>Coefficient of Determination ($R^2$) vs. Squared Pearson Correlation ($r_{xy}^2$)</h3>
+            <p>
+                Because the parabolic OLS model contains an intercept $b_0$, residuals satisfy $\sum e_i = 0$ and $\sum \hat{y}_i e_i = 0$, preserving the orthogonal ANOVA decomposition:
+                $$\underbrace{\sum_{i=1}^n (y_i - \bar{y})^2}_{\text{TSS}} = \underbrace{\sum_{i=1}^n (\hat{y}_i - \bar{y})^2}_{\text{ESS}} + \underbrace{\sum_{i=1}^n (y_i - \hat{y}_i)^2}_{\text{RSS}} \implies R^2 = 1 - \frac{\text{RSS}}{\text{TSS}} = \frac{\text{ESS}}{\text{TSS}} = \text{Corr}(y, \hat{y})^2$$
+            </p>
+            <ul>
+                <li><strong>Key Difference from Linear Regression:</strong> In simple linear regression ($\hat{y} = a + bx$), $R^2_{\text{lin}}$ is strictly equal to the squared Pearson correlation $r_{xy}^2$. In parabolic regression, $R^2_{\text{parab}}$ measures the proportion of variance explained by the <em>entire quadratic subspace</em> $\text{span}\{1, x, x^2\}$, whereas $r_{xy}^2$ captures <em>only linear association</em>. Consequently:
+                    $$0 \le r_{xy}^2 \le R^2_{\text{parab}} \le 1$$
+                </li>
+                <li><strong>When Does $R^2_{\text{parab}}$ Coincide with $r_{xy}^2$?</strong> Since $\text{span}\{1, x\} \subset \text{span}\{1, x, x^2\}$, adding the quadratic term fails to reduce $\text{RSS}$ if and only if its estimated coefficient vanishes:
+                    $$R^2_{\text{parab}} = r_{xy}^2 \iff \hat{b}_2 = 0$$
+                    Algebraically, $\hat{b}_2 = 0$ occurs when the residualized quadratic predictor $\tilde{x}_i^2$ (the part of $x_i^2$ orthogonal to $\{1, x_i\}$) is uncorrelated with $y_i$: $\sum_{i=1}^n \tilde{x}_i^2 (y_i - \bar{y}) = 0$.
+                </li>
+                <li><strong>Extreme Divergence Case ($r_{xy}^2 = 0$ vs. $R^2_{\text{parab}} = 1$):</strong> On a symmetric parabola $y_i = x_i^2$ around $0$, linear correlation is $r_{xy} = 0$, so a straight line explains $0\%$ of the variance, while parabolic regression achieves $R^2_{\text{parab}} = 1.0000$ ($100\%$).</li>
+            </ul>
+
+            <h3>Interactive Parabolic vs. Linear Regression Lab</h3>
+            <div class="control-group" style="background: #fafafa; padding: 15px; border-radius: 8px; border: 1px solid #e5d8f2;">
+                <div style="margin-bottom: 10px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center;">
+                    <label for="parabPreset"><strong>Dataset Preset:</strong></label>
+                    <select id="parabPreset" onchange="loadParabPreset()" style="padding: 5px; border-radius: 6px; border: 1px solid #ccc;">
+                        <option value="sym_parab">Symmetric Parabola: y = x² (r² = 0, R² = 1)</option>
+                        <option value="noisy_quad">Curvilinear Trend with Noise (U-Shaped Cost Curve)</option>
+                        <option value="pure_linear">Purely Linear Data: y = 2x + 3 (b₂ = 0 ⇒ R² = r²)</option>
+                        <option value="diminishing">Diminishing Returns (Concave Quadratic)</option>
+                    </select>
+                    <button type="button" onclick="computeParabolic()" class="btn" style="padding: 6px 14px; font-size: 0.9rem; cursor:pointer;">Fit Parabola &amp; Compare $R^2$</button>
+                </div>
+
+                <label for="parabPoints" style="font-size: 0.85rem; color: #555;"><strong>Bivariate Points $(x_i, y_i)$:</strong> (format: <code>x, y</code> per line)</label>
+                <textarea id="parabPoints" style="width: 100%; height: 95px; margin-top: 5px; padding: 8px; border-radius: 6px; border: 1px solid #ccc; font-family: monospace; font-size: 0.85rem; box-sizing: border-box;"></textarea>
+            </div>
+
+            <div class="chart-container">
+                <canvas id="parabolaCanvas"></canvas>
+            </div>
+            <div id="parabolaOutput" style="margin-top: 15px;"></div>
+        </section>
+    </main>
+
+    <footer>
+        <p>Statistics MSc Portfolio | Hosted on GitHub Pages</p>
+    </footer>
+
+    <!-- INLINE SIMULATION & OLS SOLVER SCRIPTS -->
+    <script>
+        // --- EXERCISE 1: POISSON PROCESS SIMULATOR ---
+        function factorial(n) {
+            var res = 1;
+            for (var i = 2; i <= n; i++) res *= i;
+            return res;
+        }
+
+        window.runPoissonSim = function() {
+            try {
+                var lambda = parseFloat(document.getElementById("poisLambda").value);
+                var k = parseInt(document.getElementById("poisK").value);
+                var M = parseInt(document.getElementById("poisRuns").value);
+                var canvas = document.getElementById("poissonCanvas");
+                if (!canvas || lambda <= 0 || k < 1 || M < 10) return;
+
+                canvas.width = canvas.parentElement.clientWidth - 20;
+                canvas.height = canvas.parentElement.clientHeight - 20;
+                var width = canvas.width;
+                var height = canvas.height;
+                var ctx = canvas.getContext("2d");
+
+                var interarrivals = [];
+                var arrivalsK = [];
+
+                for (var m = 0; m < M; m++) {
+                    var sumS = 0;
+                    for (var j = 1; j <= k; j++) {
+                        var u = Math.random();
+                        while (u === 0 || u === 1) u = Math.random();
+                        var t = -Math.log(1 - u) / lambda;
+                        if (j === 1) interarrivals.push(t);
+                        sumS += t;
+                    }
+                    arrivalsK.push(sumS);
+                }
+
+                ctx.clearRect(0, 0, width, height);
+                var halfW = width * 0.47;
+                var rightStart = width * 0.52;
+                var rightW = width * 0.47;
+                var plotH = height - 40;
+
+                // Helper to draw histogram + PDF overlay
+                function drawPanel(xOffset, wPanel, data, maxX, pdfFn, title, colorBar, colorLine) {
+                    ctx.strokeStyle = "#eef0f5";
+                    ctx.strokeRect(xOffset, 22, wPanel, plotH);
+                    ctx.fillStyle = "#4a2574";
+                    ctx.font = "bold 12px sans-serif";
+                    ctx.fillText(title, xOffset + 4, 15);
+
+                    var bins = 22;
+                    var binW = maxX / bins;
+                    var counts = new Array(bins).fill(0);
+                    for (var i = 0; i < data.length; i++) {
+                        var idx = Math.floor(data[i] / binW);
+                        if (idx >= 0 && idx < bins) counts[idx]++;
+                    }
+
+                    var maxDens = 0;
+                    for (var b = 0; b < bins; b++) {
+                        var d = counts[b] / (data.length * binW);
+                        if (d > maxDens) maxDens = d;
+                    }
+                    for (var px = 1; px <= 100; px++) {
+                        var xv = (px / 100) * maxX;
+                        var pv = pdfFn(xv);
+                        if (pv > maxDens) maxDens = pv;
+                    }
+                    maxDens *= 1.12;
+
+                    var barPxW = wPanel / bins;
+                    ctx.fillStyle = colorBar;
+                    for (var b = 0; b < bins; b++) {
+                        var dens = counts[b] / (data.length * binW);
+                        var bh = (dens / maxDens) * plotH;
+                        ctx.fillRect(xOffset + b * barPxW, 22 + plotH - bh, barPxW - 1, bh);
+                    }
+
+                    ctx.strokeStyle = colorLine;
+                    ctx.lineWidth = 2.3;
+                    ctx.beginPath();
+                    for (var px = 0; px <= wPanel; px++) {
+                        var xv = (px / wPanel) * maxX;
+                        var pv = pdfFn(xv);
+                        var py = 22 + plotH - (pv / maxDens) * plotH;
+                        if (px === 0) ctx.moveTo(xOffset + px, py);
+                        else ctx.lineTo(xOffset + px, py);
+                    }
+                    ctx.stroke();
+                }
+
+                // Panel 1: Interarrival T_1 ~ Exp(lambda)
+                var maxT = 5 / lambda;
+                drawPanel(
+                    0, halfW, interarrivals, maxT,
+                    function(t) { return lambda * Math.exp(-lambda * t); },
+                    "Interarrival T₁: Empirical vs. Exp(λ=" + lambda + ")",
+                    "rgba(59, 130, 246, 0.35)", "#2563eb"
+                );
+
+                // Panel 2: k-th Arrival S_k ~ Gamma(k, lambda)
+                var theoMeanS = k / lambda;
+                var theoSdS = Math.sqrt(k) / lambda;
+                var maxS = theoMeanS + 4 * theoSdS;
+                var factKm1 = factorial(k - 1);
+                drawPanel(
+                    rightStart, rightW, arrivalsK, maxS,
+                    function(t) {
+                        if (t <= 0) return 0;
+                        return (Math.pow(lambda, k) * Math.pow(t, k - 1) * Math.exp(-lambda * t)) / factKm1;
+                    },
+                    "Arrival S_" + k + ": Empirical vs. Gamma(k=" + k + ", λ=" + lambda + ")",
+                    "rgba(123, 66, 188, 0.35)", "#7b42bc"
+                );
+
+                var empMeanT = interarrivals.reduce((a, b) => a + b, 0) / M;
+                var empVarT = interarrivals.reduce((a, b) => a + Math.pow(b - empMeanT, 2), 0) / M;
+                var empMeanS = arrivalsK.reduce((a, b) => a + b, 0) / M;
+                var empVarS = arrivalsK.reduce((a, b) => a + Math.pow(b - empMeanS, 2), 0) / M;
+
+                document.getElementById("poissonStats").innerHTML = `
+                    <table class="stats-table">
+                        <thead>
+                            <tr>
+                                <th>Random Variable</th>
+                                <th>Empirical Mean</th>
+                                <th>Theoretical Mean</th>
+                                <th>Empirical Variance</th>
+                                <th>Theoretical Variance</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Interarrival $T_1 \\sim \\text{Exp}(\\lambda)$</strong></td>
+                                <td>${empMeanT.toFixed(4)}</td>
+                                <td>$1/\\lambda = ${(1 / lambda).toFixed(4)}$</td>
+                                <td>${empVarT.toFixed(4)}</td>
+                                <td>$1/\\lambda^2 = ${(1 / (lambda * lambda)).toFixed(4)}$</td>
+                            </tr>
+                            <tr>
+                                <td><strong>$k$-th Arrival $S_{${k}} \\sim \\text{Gamma}(${k}, \\lambda)$</strong></td>
+                                <td>${empMeanS.toFixed(4)}</td>
+                                <td>$k/\\lambda = ${(k / lambda).toFixed(4)}$</td>
+                                <td>${empVarS.toFixed(4)}</td>
+                                <td>$k/\\lambda^2 = ${(k / (lambda * lambda)).toFixed(4)}$</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                `;
+                if (window.MathJax && window.MathJax.typeset) window.MathJax.typeset();
+            } catch (err) {
+                console.error(err);
+            }
+        };
+
+        // --- EXERCISE 2: PARABOLIC VS LINEAR OLS SOLVER ---
+        var parabPresets = {
+            sym_parab: "-4, 16\n-3, 9\n-2, 4\n-1, 1\n0, 0\n1, 1\n2, 4\n3, 9\n4, 16",
+            noisy_quad: "-3, 14.2\n-2, 7.8\n-1, 3.5\n0, 2.1\n1, 3.2\n2, 8.4\n3, 14.9\n4, 24.5",
+            pure_linear: "1, 5\n2, 7\n3, 9\n4, 11\n5, 13\n6, 15",
+            diminishing: "1, 12\n2, 22\n3, 30\n4, 36\n5, 40\n6, 42\n7, 42\n8, 40"
+        };
+
+        window.loadParabPreset = function() {
+            var key = document.getElementById("parabPreset").value;
+            document.getElementById("parabPoints").value = parabPresets[key];
+            window.computeParabolic();
+        };
+
+        // Gaussian elimination for 3x3 linear system A * x = B
+        function solve3x3(A, B) {
+            var M = [
+                [A[0][0], A[0][1], A[0][2], B[0]],
+                [A[1][0], A[1][1], A[1][2], B[1]],
+                [A[2][0], A[2][1], A[2][2], B[2]]
+            ];
+            for (var i = 0; i < 3; i++) {
+                var maxRow = i;
+                for (var k = i + 1; k < 3; k++) {
+                    if (Math.abs(M[k][i]) > Math.abs(M[maxRow][i])) maxRow = k;
+                }
+                var tmp = M[i]; M[i] = M[maxRow]; M[maxRow] = tmp;
+                if (Math.abs(M[i][i]) < 1e-12) return null;
+
+                for (var k = i + 1; k < 3; k++) {
+                    var factor = M[k][i] / M[i][i];
+                    for (var j = i; j < 4; j++) M[k][j] -= factor * M[i][j];
+                }
+            }
+            var x = [0, 0, 0];
+            for (var i = 2; i >= 0; i--) {
+                var sum = M[i][3];
+                for (var j = i + 1; j < 3; j++) sum -= M[i][j] * x[j];
+                x[i] = sum / M[i][i];
+            }
+            return x;
+        }
+
+        window.computeParabolic = function() {
+            try {
+                var raw = document.getElementById("parabPoints").value.trim();
+                var out = document.getElementById("parabolaOutput");
+                var canvas = document.getElementById("parabolaCanvas");
+                if (!raw || !out || !canvas) return;
+
+                var lines = raw.split("\n");
+                var pts = [];
+                for (var i = 0; i < lines.length; i++) {
+                    var parts = lines[i].split(",");
+                    if (parts.length >= 2) {
+                        var x = parseFloat(parts[0].trim());
+                        var y = parseFloat(parts[1].trim());
+                        if (!isNaN(x) && !isNaN(y)) pts.push({ x: x, y: y });
+                    }
+                }
+
+                var n = pts.length;
+                if (n < 3) {
+                    out.innerHTML = "<p style='color:red;'>Please provide at least 3 valid (x, y) pairs to fit a parabola.</p>";
+                    return;
+                }
+
+                // Sums for Normal Equations
+                var sx = 0, sx2 = 0, sx3 = 0, sx4 = 0;
+                var sy = 0, sxy = 0, sx2y = 0;
+                for (var i = 0; i < n; i++) {
+                    var x = pts[i].x, y = pts[i].y;
+                    var x2 = x * x;
+                    sx += x; sx2 += x2; sx3 += x2 * x; sx4 += x2 * x2;
+                    sy += y; sxy += x * y; sx2y += x2 * y;
+                }
+
+                var beta = solve3x3(
+                    [[n, sx, sx2], [sx, sx2, sx3], [sx2, sx3, sx4]],
+                    [sy, sxy, sx2y]
+                );
+
+                if (!beta) {
+                    out.innerHTML = "<p style='color:red;'>Singular design matrix: ensure at least 3 distinct x values.</p>";
+                    return;
+                }
+
+                var b0 = beta[0], b1 = beta[1], b2 = beta[2];
+
+                // Linear OLS fit for comparison: y = a + b_lin * x
+                var meanX = sx / n, meanY = sy / n;
+                var sxx = 0, syy = 0, covXY = 0;
+                for (var i = 0; i < n; i++) {
+                    var dx = pts[i].x - meanX;
+                    var dy = pts[i].y - meanY;
+                    sxx += dx * dx;
+                    syy += dy * dy;
+                    covXY += dx * dy;
+                }
+                var bLin = covXY / sxx;
+                var aLin = meanY - bLin * meanX;
+                var r = covXY / Math.sqrt(sxx * syy);
+                var r2Linear = r * r;
+
+                // Parabolic TSS, ESS, RSS, R^2
+                var tss = syy;
+                var rssParab = 0;
+                for (var i = 0; i < n; i++) {
+                    var yHat = b0 + b1 * pts[i].x + b2 * pts[i].x * pts[i].x;
+                    rssParab += Math.pow(pts[i].y - yHat, 2);
+                }
+                var r2Parab = tss > 0 ? Math.max(0, 1 - rssParab / tss) : 1;
+                var diffR2 = r2Parab - r2Linear;
+
+                // Draw Canvas
+                canvas.width = canvas.parentElement.clientWidth - 20;
+                canvas.height = canvas.parentElement.clientHeight - 20;
+                var width = canvas.width;
+                var height = canvas.height;
+                var ctx = canvas.getContext("2d");
+
+                var minX = Math.min(...pts.map(p => p.x));
+                var maxX = Math.max(...pts.map(p => p.x));
+                var minY = Math.min(...pts.map(p => p.y));
+                var maxY = Math.max(...pts.map(p => p.y));
+
+                var padX = (maxX - minX) * 0.15 || 1;
+                var padY = (maxY - minY) * 0.2 || 1;
+                minX -= padX; maxX += padX;
+                minY -= padY; maxY += padY;
+
+                function mapX(v) { return ((v - minX) / (maxX - minX)) * width; }
+                function mapY(v) { return height - ((v - minY) / (maxY - minY)) * height; }
+
+                ctx.clearRect(0, 0, width, height);
+
+                // Grid
+                ctx.strokeStyle = "#eef0f5";
+                ctx.lineWidth = 1;
+                for (var gx = 0; gx <= width; gx += width / 10) {
+                    ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, height); ctx.stroke();
+                }
+                for (var gy = 0; gy <= height; gy += height / 8) {
+                    ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(width, gy); ctx.stroke();
+                }
+
+                // Linear Fit (Emerald dashed)
+                ctx.strokeStyle = "#10b981";
+                ctx.lineWidth = 2;
+                ctx.setLineDash([6, 4]);
+                ctx.beginPath();
+                ctx.moveTo(mapX(minX), mapY(aLin + bLin * minX));
+                ctx.lineTo(mapX(maxX), mapY(aLin + bLin * maxX));
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Parabolic Fit (Purple solid)
+                ctx.strokeStyle = "#7b42bc";
+                ctx.lineWidth = 2.8;
+                ctx.beginPath();
+                for (var px = 0; px <= width; px++) {
+                    var xv = minX + (px / width) * (maxX - minX);
+                    var yv = b0 + b1 * xv + b2 * xv * xv;
+                    var py = mapY(yv);
+                    if (px === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+                }
+                ctx.stroke();
+
+                // Scatter points
+                ctx.fillStyle = "#1f2937";
+                for (var i = 0; i < n; i++) {
+                    ctx.beginPath();
+                    ctx.arc(mapX(pts[i].x), mapY(pts[i].y), 4.5, 0, 2 * Math.PI);
+                    ctx.fill();
+                }
+
+                // Legend
+                ctx.font = "bold 12px sans-serif";
+                ctx.fillStyle = "#7b42bc"; ctx.fillText("— Parabolic OLS Fit (R² = " + r2Parab.toFixed(4) + ")", 12, 18);
+                ctx.fillStyle = "#10b981"; ctx.fillText("--- Linear OLS Fit (r² = " + r2Linear.toFixed(4) + ")", 12, 36);
+
+                var coincides = Math.abs(b2) < 1e-6;
+                out.innerHTML = `
+                    <div class="proof-box">
+                        <p style="margin: 3px 0;"><strong>Fitted Parabolic Equation:</strong> $\\hat{y} = ${b0.toFixed(4)} ${b1 >= 0 ? "+" : "-"} ${Math.abs(b1).toFixed(4)}x ${b2 >= 0 ? "+" : "-"} ${Math.abs(b2).toFixed(4)}x^2$</p>
+                        <p style="margin: 3px 0;">&bull; <strong>Parabolic Coefficient of Determination ($R^2_{\\text{parab}}$):</strong> <strong>${r2Parab.toFixed(6)}</strong> (${(r2Parab * 100).toFixed(2)}% variance explained)</p>
+                        <p style="margin: 3px 0;">&bull; <strong>Squared Pearson Correlation ($r_{xy}^2 = R^2_{\\text{linear}}$):</strong> <strong>${r2Linear.toFixed(6)}</strong> ($r_{xy} = ${r.toFixed(4)}$)</p>
+                        <p style="margin: 3px 0;">&bull; <strong>Quadratic Gain ($R^2_{\\text{parab}} - r_{xy}^2$):</strong> <strong>+${diffR2.toFixed(6)}</strong> &mdash; 
+                            ${coincides 
+                                ? "Since $\\hat{b}_2 = 0$, the quadratic term adds zero explanatory power and $R^2_{\\text{parab}} = r_{xy}^2$." 
+                                : "Because $\\hat{b}_2 \\ne 0$, $R^2_{\\text{parab}} &gt; r_{xy}^2$ (captures non-linear curvature missed by $r_{xy}$)."}
+                        </p>
+                    </div>
+                `;
+                if (window.MathJax && window.MathJax.typeset) window.MathJax.typeset();
+            } catch (err) {
+                console.error(err);
+            }
+        };
+
+        document.addEventListener("DOMContentLoaded", function() {
+            window.runPoissonSim();
+            window.loadParabPreset();
+        });
+    </script>
+</body>
+</html>
