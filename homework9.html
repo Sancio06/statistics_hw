@@ -139,6 +139,53 @@
                 <canvas id="poissonCanvas"></canvas>
             </div>
             <div id="poissonStats" style="margin-top: 12px;"></div>
+
+            <!-- EXERCISE 1.B: CAUCHY-SCHWARZ & HOLDER'S INEQUALITY -->
+            <hr style="border: 0; border-top: 1px solid #e5d8f2; margin: 24px 0;">
+
+            <h3>Exercise 1.B: Cauchy–Schwarz Inequality &amp; Hölder's Generalization</h3>
+            <p>
+                In statistics and Euclidean vector spaces $\mathbb{R}^n$, the <strong>Cauchy–Schwarz inequality</strong> guarantees that the Pearson correlation coefficient $r$ is bounded within $[-1, 1]$, ensuring a scale-invariant normalization of covariance.
+            </p>
+
+            <div class="proof-box">
+                <p style="margin-top:0;"><strong>Theorem 3 (Cauchy–Schwarz Inequality):</strong> For any vectors $\mathbf{x}, \mathbf{y} \in \mathbb{R}^n$,
+                    $$|\mathbf{x} \cdot \mathbf{y}| \le \|\mathbf{x}\|_2 \, \|\mathbf{y}\|_2 \iff \left|\sum_{i=1}^n x_i y_i\right| \le \sqrt{\sum_{i=1}^n x_i^2} \sqrt{\sum_{i=1}^n y_i^2}$$
+                    with equality if and only if $\mathbf{x}$ and $\mathbf{y}$ are linearly dependent.
+                </p>
+                <p><strong>Proof (Quadratic Discriminant Method):</strong></p>
+                <p>
+                    If $\mathbf{y} = \mathbf{0}$, both sides vanish trivially. Assume $\mathbf{y} \ne \mathbf{0}$ (so $\|\mathbf{y}\|_2^2 &gt; 0$). For every scalar $t \in \mathbb{R}$, the squared Euclidean norm of $\mathbf{x} - t\mathbf{y}$ is non-negative:
+                    $$\begin{aligned}
+                    0 \le \|\mathbf{x} - t\mathbf{y}\|_2^2 &= (\mathbf{x} - t\mathbf{y}) \cdot (\mathbf{x} - t\mathbf{y}) \\
+                    &= \|\mathbf{x}\|_2^2 - 2t(\mathbf{x} \cdot \mathbf{y}) + t^2 \|\mathbf{y}\|_2^2
+                    \end{aligned}$$
+                    Choosing the minimizing scalar $t^* = \frac{\mathbf{x} \cdot \mathbf{y}}{\|\mathbf{y}\|_2^2}$ and substituting into the inequality gives:
+                    $$\begin{aligned}
+                    0 &\le \|\mathbf{x}\|_2^2 - 2\frac{(\mathbf{x} \cdot \mathbf{y})^2}{\|\mathbf{y}\|_2^2} + \frac{(\mathbf{x} \cdot \mathbf{y})^2}{\|\mathbf{y}\|_2^4}\|\mathbf{y}\|_2^2 \\
+                    &= \|\mathbf{x}\|_2^2 - \frac{(\mathbf{x} \cdot \mathbf{y})^2}{\|\mathbf{y}\|_2^2} \\
+                    \implies (\mathbf{x} \cdot \mathbf{y})^2 &\le \|\mathbf{x}\|_2^2 \, \|\mathbf{y}\|_2^2 \iff |\mathbf{x} \cdot \mathbf{y}| \le \|\mathbf{x}\|_2 \, \|\mathbf{y}\|_2 \qquad \blacksquare
+                    \end{aligned}$$
+                </p>
+                <p style="margin-bottom:0;">
+                    <strong>Application to Pearson's $r$:</strong> Setting centered vectors $\tilde{x}_i = x_i - \bar{x}$ and $\tilde{y}_i = y_i - \bar{y}$ yields $\left|\sum \tilde{x}_i \tilde{y}_i\right| \le \sqrt{\sum \tilde{x}_i^2}\sqrt{\sum \tilde{y}_i^2}$, which directly proves $-1 \le r = \frac{\tilde{\mathbf{x}} \cdot \tilde{\mathbf{y}}}{\|\tilde{\mathbf{x}}\|_2 \|\tilde{\mathbf{y}}\|_2} \le 1$.
+                </p>
+            </div>
+
+            <div class="proof-box">
+                <p style="margin-top:0;"><strong>Generalization — Hölder's Inequality ($L^p$ Spaces):</strong> Let $p, q &gt; 1$ be conjugate exponents satisfying $\frac{1}{p} + \frac{1}{q} = 1$ (for $p = q = 2$, this reduces to Cauchy–Schwarz). Then:
+                    $$\sum_{i=1}^n |x_i y_i| \le \|\mathbf{x}\|_p \, \|\mathbf{y}\|_q = \left(\sum_{i=1}^n |x_i|^p\right)^{\frac{1}{p}} \left(\sum_{i=1}^n |y_i|^q\right)^{\frac{1}{q}}$$
+                </p>
+                <p><strong>Proof (via Young's Inequality):</strong></p>
+                <p style="margin-bottom:0;">
+                    By concavity of $\ln(\cdot)$, for any $a, b \ge 0$, Young's inequality states $ab \le \frac{a^p}{p} + \frac{b^q}{q}$. Assuming $\|\mathbf{x}\|_p, \|\mathbf{y}\|_q &gt; 0$, define normalized components $a_i = \frac{|x_i|}{\|\mathbf{x}\|_p}$ and $b_i = \frac{|y_i|}{\|\mathbf{y}\|_q}$, and sum over $i = 1, \dots, n$:
+                    $$\begin{aligned}
+                    \frac{1}{\|\mathbf{x}\|_p \|\mathbf{y}\|_q} \sum_{i=1}^n |x_i y_i| &= \sum_{i=1}^n a_i b_i \le \sum_{i=1}^n \left(\frac{a_i^p}{p} + \frac{b_i^q}{q}\right) \\
+                    &= \frac{1}{p} \frac{\sum_{i=1}^n |x_i|^p}{\|\mathbf{x}\|_p^p} + \frac{1}{q} \frac{\sum_{i=1}^n |y_i|^q}{\|\mathbf{y}\|_q^q} \\
+                    &= \frac{1}{p}(1) + \frac{1}{q}(1) = 1 \implies \sum_{i=1}^n |x_i y_i| \le \|\mathbf{x}\|_p \, \|\mathbf{y}\|_q \qquad \blacksquare
+                    \end{aligned}$$
+                </p>
+            </div>
         </section>
 
         <!-- EXERCISE 2: PARABOLIC REGRESSION & R^2 ANALYSIS -->
