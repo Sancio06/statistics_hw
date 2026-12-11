@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Homework 10 - GBM vs. Ornstein-Uhlenbeck, Multinomial-Poisson Limit &amp; Concentration Inequalities</title>
+    <link rel="stylesheet" href="style.css">
+
+    <!-- MathJax Configuration -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$']],
+                displayMath: [['$$', '$$']]
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        .chart-container {
+            position: relative;
+            width: 100%;
+            height: 360px;
+            background: #ffffff;
+            border: 1px solid #e5d8f2;
+            border-radius: 8px;
+            margin-top: 15px;
+            padding: 10px;
+            box-sizing: border-box;
+        }
+        canvas {
+            width: 100% !important;
+            height: 100% !important;
+        }
+        .proof-box {
+            background: #f4f0f8;
+            border-left: 4px solid #7b42bc;
+            padding: 14px 18px;
+            border-radius: 6px;
+            margin: 14px 0;
+            overflow-x: auto;
+        }
+        mjx-container[display="true"] {
+            overflow-x: auto;
+            overflow-y: hidden;
+            max-width: 100%;
+            padding: 4px 0;
+        }
+        table.stats-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            font-size: 0.9rem;
+        }
+        table.stats-table th, table.stats-table td {
+            border: 1px solid #d8c8eb;
+            padding: 8px 10px;
+            text-align: left;
+            vertical-align: top;
+        }
+        table.stats-table th {
+            background-color: #f4f0f8;
+            color: #4a2574;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Homework 10</h1>
+        <p>Geometric Brownian Motion vs. Ornstein–Uhlenbeck, Multinomial–Poisson Limit &amp; Concentration Inequalities</p>
+        <nav>
+            <a href="index.html">&larr; Back to Home</a>
+        </nav>
+    </header>
+
+    <main>
+        <!-- PART 1: GBM VS ORNSTEIN-UHLENBECK SIMULATION -->
+        <section class="hw-card">
+            <h2>Part 1: Geometric Brownian Motion (GBM) vs. Ornstein–Uhlenbeck (OU)</h2>
+            <p>
+                Driven by a standard Wiener process (Brownian motion) $\{W_t, \, t \ge 0\}$ with independent increments $W_{t+\Delta t} - W_t \sim \mathcal{N}(0, \Delta t)$, we compare two cornerstone continuous-time stochastic processes used in quantitative finance, physics, and stochastic modeling:
+            </p>
+
+            <table class="stats-table">
+                <thead>
+                    <tr>
+                        <th>Feature</th>
+                        <th>1. Geometric Brownian Motion (GBM)</th>
+                        <th>2. Ornstein–Uhlenbeck Process (OU)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Stochastic Differential Equation (SDE)</strong></td>
+                        <td>$$dS_t = \mu S_t \, dt + \sigma S_t \, dW_t$$</td>
+                        <td>$$dX_t = \kappa(\theta - X_t) \, dt + \sigma \, dW_t$$</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Exact Analytical Solution (Itô's Lemma)</strong></td>
+                        <td>$$S_t = S_0 \exp\left(\left(\mu - \frac{\sigma^2}{2}\right)t + \sigma W_t\right)$$</td>
+                        <td>$$X_t = X_0 e^{-\kappa t} + \theta(1 - e^{-\kappa t}) + \sigma \int_0^t e^{-\kappa(t-s)} dW_s$$</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Exact Discretization ($\Delta t$)</strong></td>
+                        <td>$$S_{t+\Delta t} = S_t \exp\left(\left(\mu - \frac{\sigma^2}{2}\right)\Delta t + \sigma\sqrt{\Delta t}\,Z_t\right)$$</td>
+                        <td>$$X_{t+\Delta t} = X_t e^{-\kappa \Delta t} + \theta(1 - e^{-\kappa \Delta t}) + \sigma\sqrt{\frac{1 - e^{-2\kappa\Delta t}}{2\kappa}}\,Z_t$$</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Mean &amp; Variance at Time $t$</strong></td>
+                        <td>$$\mathbb{E}[S_t] = S_0 e^{\mu t}, \quad \text{Var}(S_t) = S_0^2 e^{2\mu t}(e^{\sigma^2 t} - 1)$$</td>
+                        <td>$$\mathbb{E}[X_t] = \theta + (X_0 - \theta)e^{-\kappa t}, \quad \text{Var}(X_t) = \frac{\sigma^2}{2\kappa}(1 - e^{-2\kappa t})$$</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Long-Run Behavior ($t \to \infty$)</strong></td>
+                        <td><strong>Non-stationary &amp; strictly positive ($S_t &gt; 0$):</strong> variance grows exponentially; paths diverge or decay to $0$ depending on $\mu - \frac{1}{2}\sigma^2$.</td>
+                        <td><strong>Asymptotically stationary (mean-reverting):</strong> pulled toward equilibrium $\theta$ at speed $\kappa &gt; 0$, converging to $\mathcal{N}\left(\theta, \frac{\sigma^2}{2\kappa}\right)$.</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>Interactive Trajectory Comparison Lab</h3>
+            <div class="control-group" style="background: #fafafa; padding: 14px; border-radius: 8px; border: 1px solid #e5d8f2; display: flex; flex-wrap: wrap; gap: 14px; align-items: center;">
+                <div>
+                    <label for="sdeMu"><strong>GBM Drift ($\mu$):</strong></label>
+                    <input type="number" id="sdeMu" value="0.08" min="-0.5" max="0.5" step="0.02" style="width: 65px; padding: 4px;">
+                </div>
+                <div>
+                    <label for="sdeKappa"><strong>OU Reversion ($\kappa$):</strong></label>
+                    <input type="number" id="sdeKappa" value="1.5" min="0.1" max="10" step="0.2" style="width: 65px; padding: 4px;">
+                </div>
+                <div>
+                    <label for="sdeTheta"><strong>OU Mean ($\theta$):</strong></label>
+                    <input type="number" id="sdeTheta" value="100" min="10" max="500" step="10" style="width: 70px; padding: 4px;">
+                </div>
+                <div>
+                    <label for="sdeSigma"><strong>Volatility ($\sigma$):</strong></label>
+                    <input type="number" id="sdeSigma" value="0.25" min="0.05" max="1.5" step="0.05" style="width: 65px; padding: 4px;">
+                </div>
+                <div>
+                    <label for="sdePaths"><strong>Paths ($M$):</strong></label>
+                    <input type="number" id="sdePaths" value="30" min="5" max="150" style="width: 60px; padding: 4px;">
+                </div>
+                <div>
+                    <button type="button" onclick="runSdeComparison()" class="btn" style="padding: 6px 14px; font-size: 0.9rem; cursor:pointer;">Simulate GBM &amp; OU</button>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <canvas id="sdeCanvas"></canvas>
+            </div>
+            <div id="sdeStats" style="margin-top: 12px;"></div>
+        </section>
+
+        <!-- PART 2: MULTINOMIAL TO POISSON LIMIT -->
+        <section class="hw-card">
+            <h2>Part 2: Poisson Limit of the Multinomial Distribution</h2>
+            <p>
+                Consider a Multinomial experiment consisting of $n$ independent trials, where each trial falls into one of $k + 1$ mutually exclusive categories $\{1, 2, \dots, k, k+1\}$ with probabilities $p_1, p_2, \dots, p_k, p_{k+1}$ such that $p_{k+1} = 1 - \sum_{j=1}^k p_j$.
+            </p>
+
+            <div class="proof-box">
+                <p style="margin-top:0;"><strong>Theorem 1 (Multivariate Poisson Limit):</strong> Let $(X_1, \dots, X_k, X_{k+1}) \sim \text{Multinomial}(n; p_1, \dots, p_k, p_{k+1})$. Suppose $n \to \infty$ while $p_j = \frac{\lambda_j}{n}$ with $\lambda_j &gt; 0$ held fixed for $j = 1, \dots, k$. Then for any fixed non-negative integers $x_1, \dots, x_k$:
+                    $$\lim_{n \to \infty} P(X_1 = x_1, \dots, X_k = x_k) = \prod_{j=1}^k \frac{\lambda_j^{x_j} e^{-\lambda_j}}{x_j!}$$
+                    That is, $X_1, \dots, X_k$ converge in distribution to <strong>independent $\text{Poisson}(\lambda_j)$ random variables</strong>.
+                </p>
+                <p><strong>Proof:</strong></p>
+                <p>
+                    Let $s = \sum_{j=1}^k x_j$ and $\Lambda = \sum_{j=1}^k \lambda_j$. Since $X_{k+1} = n - s$ and $p_{k+1} = 1 - \frac{\Lambda}{n}$, for $n \ge s$ the exact joint probability mass function is:
+                    $$\begin{aligned}
+                    P(X_1 = x_1, \dots, X_k = x_k) &= \frac{n!}{x_1! \cdots x_k! (n - s)!} \left(\prod_{j=1}^k p_j^{x_j}\right) p_{k+1}^{n - s} \\
+                    &= \left(\prod_{j=1}^k \frac{\lambda_j^{x_j}}{x_j!}\right) \cdot \underbrace{\frac{n(n-1)\cdots(n-s+1)}{n^s}}_{\text{factorial ratio}} \cdot \left(1 - \frac{\Lambda}{n}\right)^{n - s}
+                    \end{aligned}$$
+                    Now evaluate each factor as $n \to \infty$ with $x_1, \dots, x_k$ and $\lambda_1, \dots, \lambda_k$ fixed:
+                    $$\begin{aligned}
+                    \lim_{n \to \infty} \frac{n(n-1)\cdots(n-s+1)}{n^s} &= \lim_{n \to \infty} \prod_{m=0}^{s-1} \left(1 - \frac{m}{n}\right) = 1 \\
+                    \lim_{n \to \infty} \left(1 - \frac{\Lambda}{n}\right)^{n - s} &= \lim_{n \to \infty} \left(1 - \frac{\Lambda}{n}\right)^n \left(1 - \frac{\Lambda}{n}\right)^{-s} = e^{-\Lambda} \cdot 1 = \prod_{j=1}^k e^{-\lambda_j}
+                    \end{aligned}$$
+                    Combining all limits yields the product of independent Poisson PMFs:
+                    $$\lim_{n \to \infty} P(X_1 = x_1, \dots, X_k = x_k) = \left(\prod_{j=1}^k \frac{\lambda_j^{x_j}}{x_j!}\right)\left(\prod_{j=1}^k e^{-\lambda_j}\right) = \prod_{j=1}^k \frac{\lambda_j^{x_j} e^{-\lambda_j}}{x_j!} \qquad \blacksquare$$
+                </p>
+                <p style="margin-bottom:0;">
+                    <em>Key Insight:</em> For finite $n$, Multinomial counts are negatively correlated ($\text{Cov}(X_i, X_j) = -n p_i p_j = -\frac{\lambda_i \lambda_j}{n}$). As $n \to \infty$, this covariance vanishes as $\mathcal{O}(1/n)$, decoupling the rare-event counts into independent Poisson variables.
+                </p>
+            </div>
+        </section>
+
+        <!-- PART 3: MARKOV'S AND CHEBYSHEV'S INEQUALITIES -->
+        <section class="hw-card">
+            <h2>Part 3: Proofs of Markov's and Chebyshev's Inequalities</h2>
+            <p>
+                Concentration inequalities provide distribution-free upper bounds on tail probabilities using only low-order moments, serving as the analytical backbone of the Weak Law of Large Numbers (WLLN) and estimator consistency.
+            </p>
+
+            <div class="proof-box">
+                <p style="margin-top:0;"><strong>Theorem 2 (Markov's Inequality):</strong> Let $Y$ be a non-negative random variable ($Y \ge 0$ a.s.) with finite expectation $\mathbb{E}[Y] &lt; \infty$. For any constant $a &gt; 0$:
+                    $$P(Y \ge a) \le \frac{\mathbb{E}[Y]}{a}$$
+                </p>
+                <p><strong>Proof (Discrete &amp; Continuous Extensions):</strong></p>
+                <p>
+                    Define the indicator random variable $I_a = \mathbf{1}_{\{Y \ge a\}}$, which equals $1$ if $Y \ge a$ and $0$ otherwise. Because $Y \ge 0$ and $a &gt; 0$, the pointwise inequality $a \, \mathbf{1}_{\{Y \ge a\}} \le Y$ holds everywhere:
+                    <ul>
+                        <li>If $Y(\omega) &lt; a$, then $a \cdot 0 = 0 \le Y(\omega)$.</li>
+                        <li>If $Y(\omega) \ge a$, then $a \cdot 1 = a \le Y(\omega)$.</li>
+                    </ul>
+                </p>
+                <p>
+                    <strong>1. Discrete Case (PMF $p_Y(y)$):</strong> Summing over the support $\mathcal{Y} \subseteq [0, \infty)$:
+                    $$\begin{aligned}
+                    \mathbb{E}[Y] &= \sum_{y \in \mathcal{Y}} y \, p_Y(y) = \sum_{y &lt; a} y \, p_Y(y) + \sum_{y \ge a} y \, p_Y(y) \\
+                    &\ge 0 + \sum_{y \ge a} a \, p_Y(y) = a \, P(Y \ge a) \implies P(Y \ge a) \le \frac{\mathbb{E}[Y]}{a}
+                    \end{aligned}$$
+                </p>
+                <p style="margin-bottom:0;">
+                    <strong>2. Continuous Case (PDF $f_Y(y)$):</strong> Partitioning the integral over $[0, \infty) = [0, a) \cup [a, \infty)$:
+                    $$\begin{aligned}
+                    \mathbb{E}[Y] &= \int_0^{\infty} y \, f_Y(y) \, dy = \int_0^a y \, f_Y(y) \, dy + \int_a^{\infty} y \, f_Y(y) \, dy \\
+                    &\ge 0 + \int_a^{\infty} a \, f_Y(y) \, dy = a \, P(Y \ge a) \implies P(Y \ge a) \le \frac{\mathbb{E}[Y]}{a} \qquad \blacksquare
+                    \end{aligned}$$
+                </p>
+            </div>
+
+            <div class="proof-box">
+                <p style="margin-top:0;"><strong>Theorem 3 (Chebyshev's Inequality):</strong> Let $X$ be any random variable (discrete or continuous) with finite mean $\mu = \mathbb{E}[X]$ and finite variance $\sigma^2 = \text{Var}(X) &lt; \infty$. For any $\varepsilon &gt; 0$:
+                    $$P(|X - \mu| \ge \varepsilon) \le \frac{\sigma^2}{\varepsilon^2}$$
+                </p>
+                <p><strong>Proof:</strong></p>
+                <p style="margin-bottom:0;">
+                    Consider the non-negative transformed random variable $Y = (X - \mu)^2 \ge 0$, whose expectation is $\mathbb{E}[Y] = \mathbb{E}[(X - \mu)^2] = \sigma^2$. Because the event $\{|X - \mu| \ge \varepsilon\}$ is identical to $\{(X - \mu)^2 \ge \varepsilon^2\}$ for $\varepsilon &gt; 0$, applying <strong>Markov's Inequality</strong> to $Y$ with threshold $a = \varepsilon^2 &gt; 0$ yields:
+                    $$\begin{aligned}
+                    P(|X - \mu| \ge \varepsilon) &= P\left((X - \mu)^2 \ge \varepsilon^2\right) \\
+                    &\le \frac{\mathbb{E}[(X - \mu)^2]}{\varepsilon^2} = \frac{\sigma^2}{\varepsilon^2} \qquad \blacksquare
+                    \end{aligned}$$
+                    <em>Standardized Form:</em> Setting $\varepsilon = k\sigma$ (for $k &gt; 0$) gives $P(|X - \mu| \ge k\sigma) \le \frac{1}{k^2}$, guaranteeing that at least $1 - \frac{1}{k^2}$ of probability mass lies within $k$ standard deviations of the mean for <em>any</em> distribution with finite variance.
+                </p>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>Statistics MSc Portfolio | Hosted on GitHub Pages</p>
+    </footer>
+
+    <!-- INLINE STOCHASTIC PROCESSES SIMULATOR (GBM & ORNSTEIN-UHLENBECK) -->
+    <script>
+        // Box-Muller Standard Normal generator
+        function randn() {
+            var u = 0, v = 0;
+            while (u === 0) u = Math.random();
+            while (v === 0) v = Math.random();
+            return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+        }
+
+        window.runSdeComparison = function() {
+            try {
+                var mu = parseFloat(document.getElementById("sdeMu").value);
+                var kappa = parseFloat(document.getElementById("sdeKappa").value);
+                var theta = parseFloat(document.getElementById("sdeTheta").value);
+                var sigma = parseFloat(document.getElementById("sdeSigma").value);
+                var M = parseInt(document.getElementById("sdePaths").value);
+                var canvas = document.getElementById("sdeCanvas");
+                if (!canvas || isNaN(mu) || isNaN(kappa) || isNaN(theta) || isNaN(sigma)) return;
+
+                canvas.width = canvas.parentElement.clientWidth - 20;
+                canvas.height = canvas.parentElement.clientHeight - 20;
+                var width = canvas.width;
+                var height = canvas.height;
+                var ctx = canvas.getContext("2d");
+
+                var T = 2.0;
+                var steps = 120;
+                var dt = T / steps;
+
+                // Initial conditions: S0 = 100 for GBM, X0 = 1.4 * theta for OU (to clearly show mean reversion)
+                var S0 = 100.0;
+                var X0 = theta * 1.45;
+
+                var gbmPaths = [];
+                var ouPaths = [];
+
+                // Exact OU transition constants
+                var expK = Math.exp(-kappa * dt);
+                // Scale OU diffusion proportionally to theta so visual amplitude is comparable
+                var ouSigma = sigma * theta * 0.4;
+                var ouStepSd = ouSigma * Math.sqrt((1 - Math.exp(-2 * kappa * dt)) / (2 * kappa));
+
+                for (var m = 0; m < M; m++) {
+                    var sPath = [S0];
+                    var xPath = [X0];
+                    var sCurr = S0;
+                    var xCurr = X0;
+
+                    for (var step = 1; step <= steps; step++) {
+                        var z1 = randn();
+                        var z2 = randn();
+
+                        // Exact GBM step
+                        sCurr = sCurr * Math.exp((mu - 0.5 * sigma * sigma) * dt + sigma * Math.sqrt(dt) * z1);
+                        sPath.push(sCurr);
+
+                        // Exact OU step
+                        xCurr = xCurr * expK + theta * (1 - expK) + ouStepSd * z2;
+                        xPath.push(xCurr);
+                    }
+                    gbmPaths.push(sPath);
+                    ouPaths.push(xPath);
+                }
+
+                ctx.clearRect(0, 0, width, height);
+                var halfW = width * 0.47;
+                var rightStart = width * 0.52;
+                var rightW = width * 0.47;
+                var plotH = height - 42;
+
+                function drawProcessPanel(xOffset, wPanel, paths, theoMeanFn, title, strokeColor, meanColor) {
+                    var allVals = [];
+                    for (var m = 0; m < paths.length; m++) {
+                        for (var i = 0; i <= steps; i++) allVals.push(paths[m][i]);
+                    }
+                    var minV = Math.min(...allVals);
+                    var maxV = Math.max(...allVals);
+                    var pad = (maxV - minV) * 0.12 || 1;
+                    minV -= pad; maxV += pad;
+
+                    function mapX(step) { return xOffset + (step / steps) * wPanel; }
+                    function mapY(val) { return 24 + plotH - ((val - minV) / (maxV - minV)) * plotH; }
+
+                    ctx.strokeStyle = "#eef0f5";
+                    ctx.strokeRect(xOffset, 24, wPanel, plotH);
+
+                    ctx.fillStyle = "#4a2574";
+                    ctx.font = "bold 12px sans-serif";
+                    ctx.fillText(title, xOffset + 4, 15);
+
+                    // Sample trajectories
+                    ctx.strokeStyle = strokeColor;
+                    ctx.lineWidth = 1;
+                    for (var m = 0; m < paths.length; m++) {
+                        ctx.beginPath();
+                        for (var i = 0; i <= steps; i++) {
+                            var px = mapX(i);
+                            var py = mapY(paths[m][i]);
+                            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+                        }
+                        ctx.stroke();
+                    }
+
+                    // Empirical mean trajectory
+                    ctx.strokeStyle = "#111827";
+                    ctx.lineWidth = 2.2;
+                    ctx.beginPath();
+                    for (var i = 0; i <= steps; i++) {
+                        var sum = 0;
+                        for (var m = 0; m < paths.length; m++) sum += paths[m][i];
+                        var px = mapX(i);
+                        var py = mapY(sum / paths.length);
+                        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+                    }
+                    ctx.stroke();
+
+                    // Theoretical mean curve (dashed)
+                    ctx.strokeStyle = meanColor;
+                    ctx.lineWidth = 2.2;
+                    ctx.setLineDash([6, 4]);
+                    ctx.beginPath();
+                    for (var i = 0; i <= steps; i++) {
+                        var t = i * dt;
+                        var px = mapX(i);
+                        var py = mapY(theoMeanFn(t));
+                        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+                    }
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                }
+
+                // Left Panel: GBM
+                drawProcessPanel(
+                    0, halfW, gbmPaths,
+                    function(t) { return S0 * Math.exp(mu * t); },
+                    "1. Geometric Brownian Motion (S₀=100, μ=" + mu + ", σ=" + sigma + ")",
+                    "rgba(123, 66, 188, 0.28)", "#ef4444"
+                );
+
+                // Right Panel: OU
+                drawProcessPanel(
+                    rightStart, rightW, ouPaths,
+                    function(t) { return theta + (X0 - theta) * Math.exp(-kappa * t); },
+                    "2. Ornstein–Uhlenbeck (X₀=" + X0.toFixed(0) + " → θ=" + theta + ", κ=" + kappa + ")",
+                    "rgba(16, 185, 129, 0.32)", "#2563eb"
+                );
+
+                // Terminal statistics at t = T
+                var gbmEnd = gbmPaths.map(p => p[steps]);
+                var ouEnd = ouPaths.map(p => p[steps]);
+
+                var gbmEmpMean = gbmEnd.reduce((a, b) => a + b, 0) / M;
+                var gbmEmpSd = Math.sqrt(gbmEnd.reduce((a, b) => a + Math.pow(b - gbmEmpMean, 2), 0) / M);
+                var gbmTheoMean = S0 * Math.exp(mu * T);
+                var gbmTheoSd = S0 * Math.exp(mu * T) * Math.sqrt(Math.exp(sigma * sigma * T) - 1);
+
+                var ouEmpMean = ouEnd.reduce((a, b) => a + b, 0) / M;
+                var ouEmpSd = Math.sqrt(ouEnd.reduce((a, b) => a + Math.pow(b - ouEmpMean, 2), 0) / M);
+                var ouTheoMean = theta + (X0 - theta) * Math.exp(-kappa * T);
+                var ouTheoSd = ouSigma * Math.sqrt((1 - Math.exp(-2 * kappa * T)) / (2 * kappa));
+
+                document.getElementById("sdeStats").innerHTML = `
+                    <table class="stats-table">
+                        <thead>
+                            <tr>
+                                <th>Process at Terminal Time $T = ${T}$</th>
+                                <th>Empirical Mean</th>
+                                <th>Theoretical Mean $\\mathbb{E}[\\cdot]$</th>
+                                <th>Empirical SD</th>
+                                <th>Theoretical SD</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>GBM ($S_T$)</strong> &mdash; <em>Black: Emp. Mean | Red: Theo. Mean</em></td>
+                                <td>${gbmEmpMean.toFixed(2)}</td>
+                                <td>${gbmTheoMean.toFixed(2)}</td>
+                                <td>${gbmEmpSd.toFixed(2)}</td>
+                                <td>${gbmTheoSd.toFixed(2)}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>OU ($X_T$)</strong> &mdash; <em>Black: Emp. Mean | Blue: Theo. Mean</em></td>
+                                <td>${ouEmpMean.toFixed(2)}</td>
+                                <td>${ouTheoMean.toFixed(2)}</td>
+                                <td>${ouEmpSd.toFixed(2)}</td>
+                                <td>${ouTheoSd.toFixed(2)}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                `;
+                if (window.MathJax && window.MathJax.typeset) window.MathJax.typeset();
+            } catch (err) {
+                console.error(err);
+            }
+        };
+
+        document.addEventListener("DOMContentLoaded", function() {
+            window.runSdeComparison();
+        });
+    </script>
+</body>
+</html>
