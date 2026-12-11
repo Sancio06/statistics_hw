@@ -83,14 +83,44 @@
                 Driven by a standard Wiener process (Brownian motion) $\{W_t, \, t \ge 0\}$ with independent increments $W_{t+\Delta t} - W_t \sim \mathcal{N}(0, \Delta t)$, we compare two cornerstone continuous-time stochastic processes used in quantitative finance, physics, and stochastic modeling:
             </p>
 
-            <table class="stats-table">
-                <thead>
-                    <tr>
-                        <th>Feature</th>
-                        <th>1. Geometric Brownian Motion (GBM)</th>
-                        <th>2. Ornstein–Uhlenbeck Process (OU)</th>
-                    </tr>
-                </thead>
+            <div style="width: 100%; overflow-x: auto;">
+                <table class="stats-table" style="table-layout: fixed; width: 100%;">
+                    <thead>
+                        <tr>
+                            <th style="width: 22%;">Feature</th>
+                            <th style="width: 37%;">1. Geometric Brownian Motion (GBM)</th>
+                            <th style="width: 41%;">2. Ornstein–Uhlenbeck Process (OU)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Stochastic Differential Equation (SDE)</strong></td>
+                            <td>$$dS_t = \mu S_t \, dt + \sigma S_t \, dW_t$$</td>
+                            <td>$$dX_t = \kappa(\theta - X_t) \, dt + \sigma \, dW_t$$</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Exact Analytical Solution (Itô's Lemma)</strong></td>
+                            <td>$$S_t = S_0 \exp\!\left(\left(\mu - \frac{\sigma^2}{2}\right)t + \sigma W_t\right)$$</td>
+                            <td>$$\begin{aligned} X_t &= X_0 e^{-\kappa t} + \theta(1 - e^{-\kappa t}) \\ &\quad + \sigma \int_0^t e^{-\kappa(t-s)} dW_s \end{aligned}$$</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Exact Discretization ($\Delta t$)</strong></td>
+                            <td>$$\begin{aligned} S_{t+\Delta t} &= S_t \exp\!\Big(\left(\mu - \tfrac{\sigma^2}{2}\right)\Delta t \\ &\quad + \sigma\sqrt{\Delta t}\,Z_t\Big) \end{aligned}$$</td>
+                            <td>$$\begin{aligned} X_{t+\Delta t} &= X_t e^{-\kappa \Delta t} + \theta(1 - e^{-\kappa \Delta t}) \\ &\quad + \sigma\sqrt{\frac{1 - e^{-2\kappa\Delta t}}{2\kappa}}\,Z_t \end{aligned}$$</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Mean &amp; Variance at Time $t$</strong></td>
+                            <td>$$\begin{aligned} \mathbb{E}[S_t] &= S_0 e^{\mu t} \\ \text{Var}(S_t) &= S_0^2 e^{2\mu t}(e^{\sigma^2 t} - 1) \end{aligned}$$</td>
+                            <td>$$\begin{aligned} \mathbb{E}[X_t] &= \theta + (X_0 - \theta)e^{-\kappa t} \\ \text{Var}(X_t) &= \frac{\sigma^2}{2\kappa}(1 - e^{-2\kappa t}) \end{aligned}$$</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Long-Run Behavior ($t \to \infty$)</strong></td>
+                            <td><strong>Non-stationary &amp; strictly positive ($S_t &gt; 0$):</strong> variance grows exponentially; paths diverge or decay to $0$ depending on $\mu - \frac{1}{2}\sigma^2$.</td>
+                            <td><strong>Asymptotically stationary (mean-reverting):</strong> pulled toward equilibrium $\theta$ at speed $\kappa &gt; 0$, converging to $\mathcal{N}\!\left(\theta, \frac{\sigma^2}{2\kappa}\right)$.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
                 <tbody>
                     <tr>
                         <td><strong>Stochastic Differential Equation (SDE)</strong></td>
